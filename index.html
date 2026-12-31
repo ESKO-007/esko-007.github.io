@@ -483,10 +483,11 @@ new ResizeObserver(() => { if (shown && $('sdlg').open) drawWeeks(shown); }).obs
 $('sClose').onclick = () => $('sdlg').close();
 $('sdlg').onclick = e => { if (e.target === $('sdlg')) $('sdlg').close(); };
 
-const calmNow = 'calm' in document.documentElement.dataset;
-$('motion').setAttribute('aria-pressed', !calmNow);
-$('motion').querySelector('b').textContent = calmNow ? 'off' : 'on';
-$('motion').onclick = () => { store.motion = calmNow ? 'on' : 'off'; location.reload(); };
+const calmNow = () => 'calm' in document.documentElement.dataset;
+const showMotion = () => { $('motion').setAttribute('aria-pressed', !calmNow()); $('motion').querySelector('b').textContent = calmNow() ? 'off' : 'on'; };
+showMotion();
+// Switched in place: a reload would start the music over.
+$('motion').onclick = () => { document.documentElement.toggleAttribute('data-calm'); store.motion = calmNow() ? 'off' : 'on'; showMotion(); document.dispatchEvent(new Event('motionswitched')); };
 
 $('topRank').textContent = fmt(PEAK);
 
@@ -500,7 +501,7 @@ function showFigure(kind, name) {
   if (kind && !figures[kind]) {
     const img = el('img', { src: `img/${kind}.webp`, alt: name, width: kind === 'c4' ? 1400 : 720, height: kind === 'c4' ? 1176 : 1090 });
     $('dView').append(figures[kind] = el('div', { className: 'fig' }, img));
-    if (!calmNow || kind === 'c4') play(img, kind); // the C4 stands still without animations, but still turns by hand
+    kind === 'c4' ? play(img, kind) : whenMoving(() => play(img, kind)); // the C4 stands still without animations, but still turns by hand
   }
   for (const k in figures) figures[k].hidden = k !== kind;
   poster.hidden = !!kind;

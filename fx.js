@@ -1,5 +1,5 @@
 // Moving pictures (agents and Maša), music and holiday themes. Films pause off screen, behind a dialog and in a hidden tab.
-const calm = 'calm' in document.documentElement.dataset; // set in the page head
+const calm = () => 'calm' in document.documentElement.dataset; // set in the page head and by the Animations button
 const busy = (node = document.body) => document.hidden || !!document.fullscreenElement || document.querySelector('dialog[open]') !== node.closest('dialog');
 
 // Each film starts and ends in the same pose, so any can follow any. The first one is the idle loop.
@@ -39,7 +39,8 @@ function play(img, kind) {
   gl.uniform1i(U('now'), 0); gl.uniform1i(U('old'), 1); gl.uniform1f(U('split'), split ? 1 : 0);
   const upload = (unit, v) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); };
 
-  let now, seen = false, cutAt = 0, shown = false, last = 0, held = turn && calm;
+  let now, seen = false, cutAt = 0, shown = false, last = 0, held = turn && calm();
+  const still = () => !turn && calm();
   const film = name => {
     if (films[name]) return films[name];
     const v = document.createElement('video');
@@ -60,12 +61,12 @@ function play(img, kind) {
   // Moves on only when the next film can really play; until then the idle one goes on, so the figure never freezes.
   function act() {
     const v = film(coming);
-    if (!idle()) return;
+    if (!idle() || still()) return;
     if (v.readyState < 3) return v.addEventListener('canplay', act, { once: true });
     const name = coming; coming = pick(); cut(name);
   }
   const draw = v => {
-    if (v !== now || v.readyState < 2) return;
+    if (v !== now || v.readyState < 2 || still()) return;
     upload(0, v);
     gl.uniform1f(uMix, Math.min(1, (performance.now() - cutAt) / 220));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -84,7 +85,7 @@ function play(img, kind) {
   };
   const run = () => {
     if (!now) return;
-    if (seen && !held && !busy(canvas.isConnected ? canvas : img)) { if (now.paused && !now.ended) now.play().then(() => next(now), () => {}); }
+    if (seen && !held && !still() && !busy(canvas.isConnected ? canvas : img)) { if (now.paused && !now.ended) now.play().then(() => next(now), () => {}); }
     else now.pause();
   };
   function cut(name) {
@@ -124,8 +125,16 @@ function play(img, kind) {
   if (!turn) addEventListener('load', () => setTimeout(() => { if (!now) { cut(names[0]); now.addEventListener('loadeddata', () => draw(now), { once: true }); } }, kind === 'masa' ? 1500 : 700));
   document.addEventListener('visibilitychange', run);
   document.addEventListener('dialogtoggled', run);
+  document.addEventListener('motionswitched', () => {
+    if (turn) { held = calm(); goal = now?.currentTime || 0; return run(); }
+    if (!still()) return run();
+    if (shown) { shown = false; watch.unobserve(canvas); canvas.replaceWith(img); watch.observe(img); }
+    if (now) cut(names[0]); // back to the start of the idle film, so it goes on from a calm pose
+  });
 }
-if (!calm) for (const img of document.querySelectorAll('[data-film]')) play(img, img.dataset.film);
+// Runs now, or when the visitor first turns the animations on.
+const whenMoving = start => { if (!calm()) start(); else document.addEventListener('motionswitched', start, { once: true }); };
+whenMoving(() => { for (const img of document.querySelectorAll('[data-film]')) play(img, img.dataset.film); });
 
 // Music starts by itself unless the visitor turned it off before. The button always says what the song is really doing.
 const song = new Audio(), musicButton = document.querySelector('#music');
@@ -216,7 +225,7 @@ if (T) {
   document.documentElement.dataset.theme = theme;
   document.querySelector('#badge').textContent = T.badge;
   garland(T);
-  if (!calm) {
+  whenMoving(() => {
     const c = document.createElement('canvas'), g = c.getContext('2d');
     c.className = 'fall'; c.setAttribute('aria-hidden', 'true');
     document.body.append(c);
@@ -228,6 +237,7 @@ if (T) {
     let last = 0, raf = 0;
     const tick = ms => {
       raf = 0;
+      if (calm()) return g.clearRect(0, 0, c.width, c.height);
       if (busy()) return;
       raf = requestAnimationFrame(tick);
       if (ms - last < 9.5) return; // every frame up to 100 Hz, every second or third above
@@ -247,5 +257,6 @@ if (T) {
     wake();
     document.addEventListener('visibilitychange', wake);
     document.addEventListener('dialogtoggled', wake);
-  }
+    document.addEventListener('motionswitched', wake);
+  });
 }
