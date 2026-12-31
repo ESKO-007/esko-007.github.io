@@ -15,6 +15,8 @@ const FRAG = `precision mediump float; varying vec2 v; uniform sampler2D now, ol
 vec4 film(sampler2D s){ return split > .5 ? vec4(texture2D(s, vec2(v.x, v.y * .5)).rgb, texture2D(s, vec2(v.x, .5 + v.y * .5)).r) : vec4(texture2D(s, v).rgb, 1.); }
 void main(){ gl_FragColor = mix(film(old), film(now), mixed); }`;
 
+const afterLoad = (work, ms) => { const wait = () => setTimeout(work, ms); if (document.readyState === 'complete') wait(); else addEventListener('load', wait, { once: true }); };
+
 function play(img, kind) {
   const split = kind !== 'masa', names = FILMS[kind], films = {}, turn = names.length === 1;
   const canvas = document.createElement('canvas');
@@ -119,24 +121,33 @@ function play(img, kind) {
       zoom = Math.min(3, Math.max(1, zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); canvas.style.transform = `scale(${zoom})`;
     }, { passive: false });
   } else (img.closest('button') || canvas).addEventListener('click', act);
-  const watch = new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; if (seen && !now) cut(names[0]); run(); });
+  const start = () => { if (seen && !now && !still()) cut(names[0]); run(); };
+  const watch = new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; start(); });
   watch.observe(img);
   // The first frame of a figure further down is made ready while the page stands still: starting its film during the slide made the slide jerk.
-  if (!turn) addEventListener('load', () => setTimeout(() => { if (!now) { cut(names[0]); now.addEventListener('loadeddata', () => draw(now), { once: true }); } }, kind === 'masa' ? 1500 : 700));
+  // With animations off, all films wait like that, drawn once out of sight, so turning them on does not make the page stutter.
+  const ready = () => {
+    if (!now) cut(names[0]);
+    const v = now, first = () => { if (still()) { upload(0, v); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); film(coming); } else draw(v); };
+    if (v.readyState >= 2) first(); else v.addEventListener('loadeddata', first, { once: true });
+  };
+  if (!turn && img.dataset.film) afterLoad(ready, { ct: 300, t: 700, masa: 1500 }[kind]);
   document.addEventListener('visibilitychange', run);
   document.addEventListener('dialogtoggled', run);
   document.addEventListener('motionswitched', () => {
     if (turn) { held = calm(); goal = now?.currentTime || 0; return run(); }
-    if (!still()) return run();
-    if (shown) { shown = false; watch.unobserve(canvas); canvas.replaceWith(img); watch.observe(img); }
-    if (now) cut(names[0]); // back to the start of the idle film, so it goes on from a calm pose
+    if (!still()) return start();
+    if (!shown) return now?.pause();
+    shown = false; watch.unobserve(canvas); canvas.replaceWith(img); watch.observe(img);
+    cut(names[0]); // back to the start of the idle film, so it goes on from a calm pose
   });
 }
 // Runs now, or when the visitor first turns the animations on.
 const whenMoving = start => { if (!calm()) start(); else document.addEventListener('motionswitched', start, { once: true }); };
-whenMoving(() => { for (const img of document.querySelectorAll('[data-film]')) play(img, img.dataset.film); });
+for (const img of document.querySelectorAll('[data-film]')) play(img, img.dataset.film);
+afterLoad(() => song.preload = 'auto', 2500);
 
-// Music starts by itself unless the visitor turned it off before. The button always says what the song is really doing.
+// Music only plays once the visitor turns it on. The button always says what the song is really doing.
 const song = new Audio(), musicButton = document.querySelector('#music');
 const LOUD = .17;
 Object.assign(song, { loop: true, volume: LOUD, preload: 'none' });
@@ -152,7 +163,7 @@ function fade(to, ms) {
     if (p === 1) { clearInterval(fading); if (!to) song.pause(); }
   }, 30);
 }
-musicButton.onclick = () => { hushed = false; clearInterval(fading); song.volume = LOUD; store.music = song.paused ? 'on' : 'off'; if (song.paused) song.play().catch(showMusic); else song.pause(); };
+musicButton.onclick = () => { hushed = false; clearInterval(fading); song.volume = LOUD; if (song.paused) song.play().catch(showMusic); else song.pause(); };
 showMusic();
 document.addEventListener('clipplays', () => { if (!song.paused) { hushed = true; fade(0, 700); } });
 document.addEventListener('clipsleft', () => { if (hushed) { hushed = false; song.play().catch(showMusic); fade(LOUD, 1500); } });
@@ -211,21 +222,11 @@ const T = Object.hasOwn(THEMES, theme) && THEMES[theme];
 const credit = T && document.querySelector(`#songs [data-song=${T.song || theme}]`) || document.querySelector('#songs [data-song=default]');
 song.src = `audio/${credit.dataset.song}.m4a`;
 musicButton.title = credit.textContent;
-// Browsers keep a page silent until its first click or key, so when they refuse, the song starts with that one.
-const starters = new AbortController();
-const startMusic = e => {
-  if (e?.target.closest?.('#music')) return starters.abort(); // the button has already done what was asked
-  song.play().then(() => starters.abort(), showMusic);
-};
-if (store.music !== 'off') {
-  for (const type of ['click', 'keydown']) document.addEventListener(type, startMusic, { signal: starters.signal });
-  startMusic();
-}
 if (T) {
   document.documentElement.dataset.theme = theme;
   document.querySelector('#badge').textContent = T.badge;
   garland(T);
-  whenMoving(() => {
+  (calm() ? afterLoad : work => work())(() => {
     const c = document.createElement('canvas'), g = c.getContext('2d');
     c.className = 'fall'; c.setAttribute('aria-hidden', 'true');
     document.body.append(c);

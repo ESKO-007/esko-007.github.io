@@ -14,9 +14,9 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/saira-stencil-title.woff2" crossorigin>
 <link rel="preload" as="image" href="img/ct.webp" fetchpriority="high">
 <script>
-// Animations are on for everyone, whatever the system setting says, until the visitor turns them off.
+// Animations are off until the visitor turns them on; that choice is kept for the next visit.
 const store = (() => { try { return localStorage; } catch { return {}; } })(); // reading it throws when the visitor blocks site data
-if (store.motion === 'off') document.documentElement.dataset.calm = '';
+if (store.motion !== 'on') document.documentElement.dataset.calm = '';
 </script>
 <style>
 /* Saira Condensed and Saira Stencil One, SIL Open Font License 1.1. The stencil file only holds the letters of the title. */
@@ -694,6 +694,6 @@ for (const b of buttons) {
 }
 </script>
 <!-- Raise the number with every change to fx.js: browsers keep the old file for ten minutes, and it must not meet a newer page. -->
-<script src="fx.js?v=2"></script>
+<script src="fx.js?v=3"></script>
 </body>
 </html>
