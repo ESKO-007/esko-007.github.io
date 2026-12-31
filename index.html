@@ -506,25 +506,10 @@ function showFigure(kind, name) {
   poster.hidden = !!kind;
 }
 // One scroll of the wheel or one key goes to the next full screen. Touch and the scrollbar are left to scroll-snap in the styles.
-// The slide is our own: browsers skip theirs when Windows has animations off, and here the visitor decides with the Animations button.
 const FULL = matchMedia('(min-width:1081px) and (min-height:620px) and (min-aspect-ratio:4/3)');
-const screens = [...document.querySelectorAll('.screen')], root = document.documentElement;
-let sliding = false, lastWheel = 0;
-function go(i) {
-  const from = scrollY, to = screens[i]?.offsetTop;
-  if (sliding || to === undefined || to === from) return;
-  if ('calm' in root.dataset) return scrollTo(0, to);
-  sliding = true;
-  root.style.scrollSnapType = 'none';
-  const start = performance.now();
-  requestAnimationFrame(function step(now) {
-    const t = Math.min(1, Math.max(0, now - start) / 650);
-    scrollTo(0, from + (to - from) * (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2));
-    if (t < 1) return requestAnimationFrame(step);
-    root.style.scrollSnapType = '';
-    sliding = false;
-  });
-}
+const screens = [...document.querySelectorAll('.screen')];
+let lastWheel = 0;
+const go = i => { if (screens[i]) scrollTo(0, screens[i].offsetTop); }; // at once, without a slide
 const paging = () => FULL.matches && !document.fullscreenElement && !document.querySelector('dialog[open]');
 const here = () => Math.round(scrollY / innerHeight);
 addEventListener('wheel', e => {
