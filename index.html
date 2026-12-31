@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Only these hosts may be contacted, and they are only told the site name, not the full address. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://abacus.jasoncameron.dev; frame-src https://www.steamanalyst.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin">
+<title>My CS2 Loadout · 「ESKO」エスコ</title>
+<meta name="description" content="Everything I have equipped in CS2. Click any skin to see it in 3D or inspect it in game.">
+<meta property="og:title" content="My CS2 Loadout · 「ESKO」エスコ">
+<link rel="icon" href="img/avatar.jpg">
+<link rel="preload" as="font" type="font/woff2" href="fonts/saira-condensed.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/saira-stencil-title.woff2" crossorigin>
+<link rel="preload" as="image" href="img/ct.webp" fetchpriority="high">
+<script>
+// Animations follow the system setting until the visitor picks for themselves.
+const store = (() => { try { return localStorage; } catch { return {}; } })(); // reading it throws when the visitor blocks site data
+if (store.motion ? store.motion === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.dataset.calm = '';
+</script>
+<style>
+/* Saira Condensed and Saira Stencil One, SIL Open Font License 1.1. The stencil file only holds the letters of the title. */
+@font-face { font-family:"Saira Condensed"; font-weight:600; font-display:swap; src:url(fonts/saira-condensed.woff2) format("woff2"); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family:"Saira Condensed"; font-weight:600; font-display:swap; src:url(fonts/saira-condensed-ext.woff2) format("woff2"); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family:"Saira Stencil One"; font-display:swap; src:url(fonts/saira-stencil-title.woff2) format("woff2"); }
+/* Blue is CT and everything to click, gold is T, the rest is neutral. Rarity and rank colours belong to items only. */
+:root { --ct:#9ccbff; --ct-line:#4d94dc; --ct-deep:#2b5f94; --t:#ecc04f; --t-line:#d3a72c; --ink:#eef3f7; --dim:#b4c2ce; --bg:#10161c; --panel:#1a242d; --rule:#2a3743; }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+body { background:var(--bg); color:var(--ink); font:600 17px/1.4 "Saira Condensed", "Bahnschrift", sans-serif; }
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+a { color:inherit; }
+:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+b,strong,th { font-weight:600; }
+h1,h2,h3 { font-family:"Saira Condensed","Bahnschrift",sans-serif; font-weight:600; line-height:1.1; } /* one font and one weight for all text: the one of the name */
+.wrap { width:min(2440px,100%); margin:auto; padding-inline:clamp(12px,1.2vw,24px); }
+
+header { position:relative; padding-left:10px; background:linear-gradient(100deg,var(--bg),var(--panel) 50%,var(--bg)); }
+header .wrap { display:flex; flex-wrap:wrap; align-items:stretch; gap:12px clamp(14px,2.2vw,40px); padding-block:22px 25px; }
+.ava { position:relative; align-self:center; width:124px; background:#0a182455; border-bottom:3px solid var(--ct-line); }
+.ava img { display:block; width:100%; height:auto; }
+[data-theme] .ava { border-color:#0000; } /* the garland takes the place of the line */
+.frame { position:absolute; left:0; top:0; width:100%; overflow:visible; pointer-events:none; }
+.frame:not(.lit) { filter:brightness(.8); } .lit { animation:lit 1.8s ease-in-out infinite alternate; } .late { animation-delay:-1.8s; }
+@keyframes lit { 25% { opacity:1; } 75%,to { opacity:0; } }
+#badge { z-index:1; position:absolute; right:-9px; bottom:-10px; font-size:32px; line-height:1; }
+
+.who { display:grid; align-content:center; justify-items:start; gap:15px; }
+.who h2 { font-size:clamp(34px,3.6vw,52px); line-height:1; margin:0 0 0 -.583em; white-space:nowrap; } /* the bracket 「 starts with blank space; this puts its visible edge on the left line */
+.title { flex:1; align-self:center; text-align:center; } .title p { margin:8px 0 0; color:var(--dim); font-size:17px; }
+h1 { width:fit-content; margin:0 auto; font-family:"Saira Stencil One","Saira Condensed",sans-serif; font-size:clamp(32px,3.3vw,80px); line-height:1.1; letter-spacing:.01em; text-transform:uppercase; white-space:nowrap; }
+/* The label is the EQUIP CT and EQUIP T of the loadouts in one. Its glint only slides, so the graphics card does all of it. */
+h1 span { position:relative; display:inline-block; vertical-align:bottom; overflow:hidden; padding:0 .18em; color:#0b0f13; background:linear-gradient(105deg,var(--ct) 50%,var(--t) 50.5%); border-radius:3px; }
+h1 span::after { content:""; position:absolute; inset:0 auto 0 0; width:45%; background:linear-gradient(105deg,#fff0 20%,#ffffffb3 50%,#fff0 80%); transform:translateX(-110%); animation:glint 6s ease-in-out infinite; }
+@keyframes glint { 0%,72% { transform:translateX(-110%); } 90%,100% { transform:translateX(330%); } }
+.rank { display:flex; align-items:center; gap:10px; color:var(--dim); } .rank .peak { margin:0; font-size:24px; } .ava { flex:none; } .clan { padding-left:11px; border-left:2px solid #ffffff40; white-space:nowrap; } .clan b { color:#fff; font:400 1.6em/1 "Segoe UI Symbol",sans-serif; letter-spacing:.06em; vertical-align:-.14em; margin-left:3px; }
+.steam { padding:7px 13px; background:var(--ct); color:#0b0f13; border-radius:3px; font:600 19px/1.1 "Saira Condensed",sans-serif; text-decoration:none; text-transform:uppercase; }
+.links { display:flex; flex-wrap:wrap; gap:8px; } .steam + .steam { background:#22384d; color:var(--ink); } .links .steam:hover { color:#0b0f13; }
+.steam:hover, .steam + .steam:hover { background:#c2dfff; }
+.tiles { display:grid; grid-template-columns:repeat(4,minmax(104px,132px)); gap:9px; margin-left:auto; }
+.tiles button { --r:#5d7384; display:grid; justify-items:center; align-content:center; gap:3px; min-height:92px; padding:10px 8px 7px; background:#0a182455; border-bottom:3px solid var(--r); font-size:14px; color:var(--ink); }
+.tiles button:hover:not(:disabled) { background:color-mix(in srgb,var(--r) 24%,#0a182466); }
+.tiles button:disabled { cursor:default; }
+.tiles [aria-pressed=true] { background:color-mix(in srgb,var(--r) 20%,#0a182466); }
+.tiles svg { width:28px; height:28px; fill:var(--r); }
+.tiles b { font:600 21px/1 "Saira Condensed",sans-serif; font-variant-numeric:tabular-nums; }
+.tiles .up { --r:#8fd876; } .tiles .down { --r:#f0806f; } #music[aria-pressed=true], #motion[aria-pressed=true] { --r:var(--ct); }
+#voteMsg { flex-basis:100%; text-align:right; font-size:14px; }
+#voteMsg:empty { display:none; }
+.fall { position:fixed; inset:0; pointer-events:none; z-index:5; }
+
+.side { padding-block:26px 34px; overflow:hidden; }
+.side.ct { --team:var(--ct); border-left:10px solid var(--ct-line); background:linear-gradient(100deg,#26282b,#1d3d5d 28%,#22456a 65%,#2c4b68); }
+.side.t { --team:var(--t); background:linear-gradient(100deg,#4d3d10,#4a3d17 45%,#57503c 68%,#26303a); border-left:10px solid var(--t-line); }
+.stage { display:grid; grid-template-columns:clamp(104px,7.6vw,150px) minmax(220px,28.5%) minmax(0,1fr); gap:clamp(12px,1.5vw,30px); align-items:start; }
+.badge { display:block; width:max-content; margin:0 auto 6px; padding:6px 13px; background:var(--team); color:#0b0f13; border-radius:3px; font-size:25px; }
+/* The film is wider than the figure so a thrown knife stays in view; let it reach past its column. */
+/* The figure stands on the bottom edge of the field. --x moves the body, not the film, to the middle of the gap. */
+.agent button { display:block; position:absolute; bottom:0; left:-25%; width:150%; margin-bottom:calc(-21px - 8.35%); transform:translateX(var(--x)); }
+.ct .agent { --x:-6.7%; } .t .agent { --x:-7.5%; }
+.agent { position:relative; align-self:stretch; } .agent .badge { position:absolute; top:0; left:50%; translate:-50%; z-index:1; }
+.agent img, .agent canvas { position:relative; display:block; width:100%; height:auto; }
+/* A painted shadow at the feet: a drop-shadow filter would be redrawn with every film frame. */
+/* Hands may sweep over the icons, so only the body itself takes clicks. */
+.agent button { pointer-events:none; } .agent button::after { content:""; position:absolute; inset:5% 20% 2% 30%; pointer-events:auto; cursor:pointer; }
+.agent button::before { content:""; position:absolute; left:28%; width:58%; bottom:1.8%; height:6%; background:radial-gradient(closest-side,#000a,#0000); }
+.gear { display:grid; gap:9px; }
+.cols { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(8px,1vw,18px); }
+.col { display:grid; gap:9px; align-content:start; }
+.col h3 { color:var(--team); font-size:clamp(20px,1.1vw,27px); text-transform:uppercase; }
+.item { position:relative; display:block; width:100%; padding:0; background:#0a182455; border-bottom:3px solid var(--r); text-align:left; }
+.t .item { background:#1c150355; }
+.item:hover { background:color-mix(in srgb,var(--r) 24%,#0a182466); }
+.item > img { display:block; width:100%; aspect-ratio:1.72; object-fit:contain; padding:8px 8px 20px; }
+.gear .item > img { aspect-ratio:1; padding:5px; }
+.item span { position:absolute; left:8px; right:8px; bottom:3px; font-size:clamp(13px,.72vw,18px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink); }
+.gear .item span, .gear .ex { display:none; }
+.wear { position:absolute; right:6px; bottom:5px; padding:0 6px; background:#0b1015cc; color:var(--ink); font:600 13px/1.45 "Saira Condensed",sans-serif; }
+.item:has(.wear) span { right:40px; } .gear .wear { right:3px; bottom:3px; }
+.ex { --s:26px; position:absolute; top:5px; right:6px; display:flex; gap:6px; align-items:start; } .ex div { display:grid; gap:1px; } .ex div:empty { display:none; }
+.ex img { display:block; max-width:calc(var(--s) * 1.7); height:calc(var(--s) * 1.4); object-fit:contain; filter:drop-shadow(0 1px 2px #000a); } .ex div img { width:var(--s); height:var(--s); }
+.has > img { padding-top:20px; }
+
+.medals { padding-block:34px; background:var(--panel); }
+#medals { display:grid; grid-template-columns:4fr 6fr 3fr; gap:26px clamp(18px,2.5vw,40px); }
+.mrow { display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); gap:8px; }
+.mrow .item { display:flex; flex-direction:column; background:var(--bg); }
+.mrow .item > img { aspect-ratio:1; padding:8px; }
+.peak.s20 { background:#651a56; border-color:#f05fd6; color:#ff9cec; }
+.peak { margin:auto auto 9px; padding:1px 9px; background:#4b1f63; border-left:5px double #b45cf0; color:#d79bff; font:600 19px/1.3 "Saira Condensed",sans-serif; }
+.mrow .item span { position:static; padding:0 6px 8px; white-space:normal; text-align:center; line-height:1.25; }
+
+/* The open clip stands in the middle with its neighbours looking out on both sides. It lies above the falling snow. */
+.clips { padding-block:26px 34px; overflow:hidden; }
+.chead { display:flex; align-items:baseline; gap:16px; margin-bottom:12px; } .chead h2 { margin:0; } .chead p { color:var(--dim); }
+.reel { position:relative; z-index:6; height:min(56vw,70vh); }
+.clip { position:absolute; inset:0 auto 0 50%; height:100%; aspect-ratio:16/9; max-width:100%; translate:-50%; padding:0; background:#000; border-bottom:3px solid #eb4b4b; transition:transform .45s cubic-bezier(.2,.7,.2,1), opacity .45s; }
+.clip img, .clip video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.clip video { filter:brightness(1.001); } /* keeps the clip out of a hardware overlay, which froze the whole window in a scaled browser */
+.clip[data-at="-1"] { transform:translateX(-88%) scale(.8); } .clip[data-at="1"] { transform:translateX(88%) scale(.8); }
+.clip[data-at="-1"], .clip[data-at="1"] { opacity:.45; cursor:pointer; } .clip[data-at="-1"]:hover, .clip[data-at="1"]:hover { opacity:.7; }
+.clip[data-at="0"] { z-index:1; } .clip[data-at="-2"] { transform:translateX(-160%) scale(.6); opacity:0; visibility:hidden; } .clip[data-at="2"] { transform:translateX(160%) scale(.6); opacity:0; visibility:hidden; }
+.go { position:absolute; inset:0; margin:auto; width:112px; height:112px; border-radius:50%; background:var(--ct-deep); } .go:hover { background:var(--ct-line); }
+.go::before { content:""; position:absolute; inset:0; margin:auto; translate:5px; width:38px; height:46px; background:#eef3f7; clip-path:polygon(0 0,100% 50%,0 100%); }
+#top { position:fixed; z-index:7; right:0; bottom:62px; width:18px; height:64px; font-size:20px; line-height:1; color:var(--ink); background:var(--ct-deep); border-radius:3px 0 0 3px; } #top:hover { background:var(--ct-line); } #top[hidden] { display:none; }
+.turn { position:absolute; z-index:2; top:50%; translate:0 -50%; width:52px; height:76px; font-size:46px; line-height:1; color:var(--ink); background:var(--ct-deep); border-radius:3px; } .turn:hover { background:var(--ct-line); }
+.prev { left:0; } .next { right:0; }
+
+.info { padding-block:36px; }
+.info .wrap { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px clamp(20px,3vw,48px); align-items:start; } .info h2 { grid-column:1/-1; margin:0; }
+h2 { font-size:30px; margin-bottom:14px; }
+.masa { position:relative; border-top:3px solid var(--t-line); }
+.masa img, .masa canvas { display:block; width:100%; height:clamp(360px,45vw,min(92vh,1100px)); object-fit:cover; object-position:54% 100%; cursor:pointer; }
+@media (max-width:600px) { .masa img, .masa canvas { object-position:41% 100%; } }
+.masa h2 { position:absolute; left:clamp(18px,3vw,56px); bottom:clamp(16px,2.4vw,40px); font-size:clamp(30px,3.4vw,54px); margin:0; text-indent:-.583em; text-shadow:0 2px 8px #000; } /* the bracket's glyph starts .583em in */
+.masa small { display:block; text-indent:0; font:600 18px/1.35 "Saira Condensed",sans-serif; color:var(--ink); }
+.big + dl { margin-top:10px; }
+.big { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.big div { background:var(--panel); padding:10px 12px; border-bottom:3px solid var(--ct); }
+.big b { display:block; font:600 30px/1.1 "Saira Condensed",sans-serif; }
+.big span, dt { color:var(--dim); }
+dl { display:grid; grid-template-columns:max-content 1fr; gap:0; }
+dt, dd { padding:7px 0; border-bottom:1px solid var(--rule); }
+dt { padding-right:22px; }
+
+dialog { width:min(1000px,100vw - 20px); max-height:calc(100dvh - 20px); margin:auto; padding:0; border:0; border-top:4px solid var(--r); background:var(--bg); color:var(--ink); }
+/* Closed, the viewer waits off screen so the next skin swaps in without a reload. */
+#dlg:not([open]) { display:block; position:fixed; inset:0; visibility:hidden; pointer-events:none; } /* unseen but inside the window: browsers slow down a viewer that is off screen */
+dialog::backdrop { background:#05080bd9; }
+.dhead { display:flex; align-items:center; gap:12px; padding:10px 10px 10px 18px; }
+.dhead h2 { margin:0; flex:1; font-size:26px; }
+.dhead button { width:44px; height:44px; font-size:28px; line-height:1; }
+.view { position:relative; height:min(54dvh,560px); background:#8d8577 url(img/inspect.webp) center/cover; overflow:hidden; }
+.view > * { position:absolute; inset:0; width:100%; height:100%; border:0; color-scheme:normal; }
+.view img { object-fit:contain; padding:24px; background:center/contain no-repeat content-box; }
+.fig img, .fig canvas { display:block; width:100%; height:100%; object-fit:contain; padding:10px; cursor:pointer; }
+.view iframe { opacity:0; transition:opacity .25s; } .view iframe.on { opacity:1; } .view:has(iframe.on) img { opacity:0; transition:opacity .25s; }
+#dView > * { position:absolute; inset:0; width:100%; height:100%; border:0; color-scheme:normal; }
+.view > #dLoad { inset:auto 0 0; height:auto; padding:8px 0 10px; text-align:center; color:#fff; background:#0b1015b3; }
+.view > #dLoad:empty { display:none; }
+.view > #dLoad.busy::before { content:""; position:absolute; top:0; left:0; width:34%; height:3px; background:var(--r); animation:slide 1s ease-in-out infinite alternate; }
+@keyframes slide { to { transform:translateX(194%); } }
+.dbody { display:grid; gap:14px; padding:16px 18px 20px; }
+.facts { display:flex; flex-wrap:wrap; gap:4px 26px; }
+.facts span { color:var(--dim); }
+.acts { display:flex; flex-wrap:wrap; gap:8px; }
+.acts > * { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; background:var(--rule); text-decoration:none; }
+.acts > .main { background:var(--ct); color:#0b0f13; }
+.exl { display:flex; flex-wrap:wrap; gap:6px 18px; padding:0; list-style:none; font-size:14px; }
+.exl li { display:flex; align-items:center; gap:6px; } .exl img { width:48px; height:36px; object-fit:contain; }
+#sdlg { --r:var(--ct-line); width:min(1240px,100vw - 16px); background:linear-gradient(110deg,#2c4b68,#1d3d5d 45%,var(--bg)); }
+.tabs { display:flex; flex:1; gap:4px; }
+.tabs button { width:auto; padding:0 14px; font-size:17px; color:var(--dim); border-bottom:3px solid #0000; }
+.tabs button:hover { background:#ffffff14; }
+.tabs [aria-pressed=true] { color:#fff; border-color:var(--ct); background:#0a182466; }
+.sg { display:grid; grid-template-columns:minmax(250px,1fr) minmax(0,2.1fr); gap:8px; padding:0 14px 14px; }
+.sc { display:grid; gap:8px; align-content:start; min-width:0; }
+.pn { background:#12263af2; padding:12px 16px; min-width:0; }
+.pn h3 { color:var(--ct); font-size:17px; text-transform:uppercase; margin-bottom:6px; }
+.smedal { display:block; width:min(250px,70%); margin:auto; animation:float 5s ease-in-out infinite; }
+.rate { display:flex; align-items:center; justify-content:center; gap:18px; flex-wrap:wrap; color:var(--dim); font-size:14px; }
+.rate b { padding:4px 18px; background:#4b1f63; border-left:12px double #b45cf0; color:#dda8ff; font:600 38px/1.2 "Saira Condensed",sans-serif; font-variant-numeric:tabular-nums; }
+.rate strong { display:block; color:#fff; font-size:17px; }
+.st { display:flex; flex-wrap:wrap; align-items:end; gap:6px 15px; }
+.st div { color:var(--dim); font-size:13px; } .st b { display:block; color:#fff; font-size:18px; line-height:1.2; }
+.st div:first-child b { font:600 42px/1 "Saira Condensed",sans-serif; }
+.wtl { display:flex; gap:2px; height:6px; margin:12px 0 5px; transform-origin:left; animation:growx .8s cubic-bezier(.2,.7,.2,1) both; }
+.wtl i:nth-child(1) { background:#4fd32b; } .wtl i:nth-child(2) { background:#f0c83a; } .wtl i:nth-child(3) { background:#e0263f; }
+.wtlt { display:flex; justify-content:space-between; font-size:15px; color:var(--dim); }
+.pn svg { display:block; width:100%; overflow:visible; touch-action:pan-y; }
+.pn svg text { fill:var(--dim); font-size:13px; }
+.read { float:right; color:#fff; font-size:15px; font-variant-numeric:tabular-nums; }
+.grid { stroke:#33536f; } .line { fill:none; stroke:var(--ct); stroke-width:2; stroke-linejoin:round; stroke-dasharray:1; animation:draw 1.3s ease-out both; }
+.dot { fill:#12263a; stroke:var(--ct); stroke-width:1.5; } .dot.top { fill:#4fd32b; stroke:#4fd32b; } .dot.on { fill:#fff; }
+.bar { fill:var(--ct-line); transform-box:fill-box; transform-origin:bottom; animation:growy .7s cubic-bezier(.2,.7,.2,1) both; } .bar.on { fill:var(--ct); }
+.cur { stroke:#fff8; visibility:hidden; }
+.web { fill:none; stroke:#33536f; } .area { fill:#4d94dc80; stroke:var(--ct); stroke-width:2; transform-box:view-box; transform-origin:center; animation:pop .8s cubic-bezier(.2,.7,.2,1) both; }
+#sdlg details { padding:0 16px 16px; } #sdlg summary { min-height:32px; cursor:pointer; color:var(--dim); }
+#sdlg table { border-collapse:collapse; font-variant-numeric:tabular-nums; } #sdlg th, #sdlg td { padding:3px 18px 3px 0; text-align:left; }
+@keyframes float { 50% { transform:translateY(-8px) rotate(1deg); } }
+@keyframes growx { from { transform:scaleX(0); } } @keyframes growy { from { transform:scaleY(0); } }
+@keyframes draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } } @keyframes pop { from { transform:scale(0); } }
+@media (max-width:820px) { .sg { grid-template-columns:minmax(0,1fr); padding-inline:8px; } .tabs button { padding:0 9px; } #sdlg .dhead { padding-left:8px; } .smedal { width:170px; } }
+.item { transition:background .15s, transform .15s; } .item:hover { transform:translateY(-3px); }
+.item:hover > img { filter:brightness(1.12); }
+[data-calm] * { animation:none !important; transition:none !important; }
+html { scrollbar-gutter:stable; } html:has(dialog[open]) { overflow:hidden; } /* the page stays put behind an open window */
+footer { padding-block:18px 30px; color:var(--dim); font-size:14px; line-height:1.6; } footer a { color:inherit; }
+
+@media (max-width:1700px) { .title { order:-1; flex:1 0 100%; } }
+@media (max-width:1080px) {
+  .stage { grid-template-columns:88px minmax(0,1fr); }
+  .cols { grid-column:1/-1; order:4; }
+  .agent { min-height:min(872px,150vw); } .agent button { width:min(560px,130%); left:max(-15%,calc(50% - 280px)); margin:0; }
+  .info .wrap { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:1080px) { #medals { grid-template-columns:minmax(0,1fr); } .mrow { grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); } }
+@media (max-width:620px) {
+  .cols { grid-template-columns:1fr; }
+  .col { grid-template-columns:1fr 1fr; } .col h3 { grid-column:1/-1; }
+  .gear { gap:5px; } 
+  .ava { width:92px; } .who { flex:1; min-width:0; } .who h2 { font-size:29px; } .rank { gap:7px; font-size:14px; white-space:nowrap; } .rank .peak { font-size:20px; } .links { gap:6px; } .steam { font-size:16px; padding:7px 9px; } .tiles { width:100%; grid-template-columns:repeat(4,1fr); } .tiles button { min-height:78px; padding-inline:2px; }
+}
+/* On a wide enough window every part fills the screen and one scroll moves to the next (see FULL in the script). */
+@media (min-width:1081px) and (min-height:620px) and (min-aspect-ratio:4/3) {
+  html { scroll-snap-type:y mandatory; }
+  .screen { display:flex; flex-direction:column; height:100svh; scroll-snap-align:start; scroll-snap-stop:always; overflow:hidden; }
+  header .wrap { flex-wrap:nowrap; padding-block:clamp(14px,1.7vh,22px) clamp(15px,1.9vh,25px); }
+  .title { order:0; flex:1; } .links { flex-wrap:nowrap; }
+  .side { flex:1; min-height:0; padding-block:clamp(10px,1.6vh,22px); }
+  .stage { height:100%; grid-template-rows:minmax(0,1fr); }
+  .gear, .cols, .col { height:100%; min-height:0; }
+  .gear { grid-auto-rows:minmax(0,150px); gap:clamp(4px,.7vh,9px); }
+  .col { grid-template-rows:auto; grid-auto-rows:minmax(0,1fr); gap:clamp(4px,.7vh,9px); }
+  .stage .item { min-height:0; height:100%; }
+  .stage .item > img { height:100%; aspect-ratio:auto; }
+  /* One size for both sides: the CT cards are lower because of the header, so the empty edge of a picture may reach past its card. */
+  .cols .item > img { position:absolute; inset:0 0 6px; margin:auto; height:min(14.4vh,19vh - 43px); padding:0; pointer-events:none; }
+  .gear .item > img { position:absolute; inset:0; margin:auto; height:min(10.4vh,12vh - 21px); }
+  .cols .ex { --s:clamp(13px,4.35vh - 14.5px,40px); }
+  .ct .cols .ex:has(div :nth-child(4)) { --s:clamp(9px,4.35vh - 18px,40px); } /* four stickers still end above the wear label */
+  .agent button { left:50%; bottom:-5.1%; margin:0; width:auto; height:102.6%; aspect-ratio:720/1090; transform:translateX(calc(-50% + var(--x))); }
+  .info { flex:1 1 auto; display:grid; align-content:center; padding-block:clamp(10px,2vh,34px); }
+  .medals { padding-block:clamp(8px,1.6vh,24px); } .medals h2 { margin-bottom:8px; } .mrow .item > img { height:clamp(64px,11vh,170px); aspect-ratio:auto; padding:5px; } .mrow .item span { font-size:clamp(12px,.72vw,17px); line-height:1.15; padding:0 3px 5px; }
+  .clips { flex:1; min-height:0; padding-block:clamp(8px,1.4vh,20px); } .clips .wrap { display:flex; flex-direction:column; height:100%; } .chead { margin-bottom:8px; } .reel { flex:1; height:auto; min-height:0; }
+  .info { font-size:clamp(16px,2.4vh,34px); } .info h2 { font-size:clamp(30px,4.6vh,64px); } .info dt, .info dd { padding-block:clamp(3px,calc(2.3vh - 7px),26px); } .big b { font-size:clamp(28px,5vh,72px); }
+  .masa { flex:1; min-height:0; } .masa img, .masa canvas { height:100%; }
+  footer { padding-block:10px 12px; }
+  .side.t { padding-bottom:calc(min(54px,4.9vh) + 8px); }
+}
+@media (min-width:1081px) and (max-width:1700px) and (min-height:620px) and (min-aspect-ratio:4/3) {
+  header .wrap { gap:12px 18px; } .ava { width:104px; } .who { gap:9px; } .who h2 { font-size:36px; } .title p { display:none; } h1 { font-size:clamp(34px,3.2vw,52px); }
+  .links { flex-wrap:nowrap; gap:5px; } .steam { padding:6px 8px; font-size:16px; white-space:nowrap; } .tiles { grid-template-columns:repeat(4,78px); gap:6px; } .tiles button { min-height:78px; padding-inline:2px; }
+}
+@media (min-width:900px) and (max-width:1270px) { .rank { font-size:14px; gap:7px; } .rank .peak { font-size:20px; } .clan { padding-left:7px; } h1 { font-size:26px; } header .wrap { gap:10px; } }
+</style>
+</head>
+<body>
+<main>
+<div class="screen">
+<header><div class="wrap">
+  <div class="ava"><img src="img/avatar.jpg" alt="" width="108" height="108"><span id="badge" aria-hidden="true"></span></div>
+  <div class="who"><h2>「ESKO」エスコ</h2><p class="rank"><b class="peak s20" id="topRank"></b>Premier peak, Season 5<span class="clan">Clan tag: <b role="img" aria-label="ADR">🄰🄳🅁</b></span></p><nav class="links" aria-label="My profiles">
+    <a class="steam" href="https://steamcommunity.com/profiles/76561199406857167">Steam profile</a>
+    <a class="steam" href="https://leetify.com/app/profile/76561199406857167">Leetify</a>
+    <a class="steam" href="https://www.faceit.com/en/players/ESKO_007">Faceit</a>
+    <a class="steam" href="https://csrep.gg/player/76561199406857167">CSRep</a>
+    <a class="steam" href="https://linktr.ee/esko007">Linktree</a></nav></div>
+  <div class="title"><h1>My <span>CS2</span> Loadout</h1><p>Everything I have equipped. Click a skin to inspect it.</p></div>
+  <div class="tiles">
+    <button class="up" data-vote="commend" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10h4v11H2zM8 21V9.5L13 2c1.6 0 2.6 1.3 2.3 2.9L14.5 9H20c1.3 0 2.2 1.2 1.9 2.4l-2 8C19.7 20.3 18.900 21 18 21z"/></svg>Like <b>–</b></button>
+    <button class="down" data-vote="report" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(180 12 12)" d="M2 10h4v11H2zM8 21V9.5L13 2c1.6 0 2.6 1.3 2.3 2.9L14.5 9H20c1.3 0 2.2 1.2 1.9 2.4l-2 8C19.7 20.3 18.900 21 18 21z"/></svg>Dislike <b>–</b></button>
+    <button id="music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v11.300A4 4 0 1 0 11 18V7h8v5.300A4 4 0 1 0 21 16V3z"/></svg>Music <b></b></button>
+    <button id="motion" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5.500a2.200 2.200 0 1 1 4.400 0 2.200 2.200 0 0 1-4.400 0M7 8l5-1 3 2 2 3h4v2h-5l-1.500-2-1.500 3.500 3 2.500 1 5h-2l-1-4-4-3-2 4-5 1v-2l3.600-.8L10 11l-2 .5L6.500 14 5 13z"/></svg>Animations <b></b></button>
+  </div>
+  <p id="voteMsg" role="status"></p>
+</div></header>
+
+  <section class="side ct" aria-label="CT loadout"><div class="wrap stage" data-side="ct"></div></section>
+</div>
+<div class="screen">
+  <section class="side t" aria-label="T loadout"><div class="wrap stage" data-side="t"></div></section>
+</div>
+<div class="screen">
+  <section class="masa" aria-label="Maša"><img src="img/masa.webp" data-film="masa" width="1600" height="720" loading="lazy" alt="Maša, a brown Polish hen with a pale crest, on Banana in Inferno"><h2>「MAŠA」マシャ<small>The hen on my shoulder<br>Hatched October 6, 2026, 9:43:19 GMT</small></h2></section>
+</div>
+<div class="screen">
+  <section class="medals" aria-label="Medals"><div class="wrap" id="medals"></div></section>
+  <section class="info"><div class="wrap">
+    <h2>Settings and PC specs</h2>
+      <div><div class="big">
+        <div><b>1600</b><span>DPI</span></div><div><b>1.65</b><span>Sensitivity</span></div>
+        <div><b>2640</b><span>eDPI</span></div><div><b>4000</b><span>Polling rate, Hz</span></div>
+      </div>
+      <dl>
+        <dt>CPU</dt><dd>AMD Ryzen 7 5700X3D</dd>
+        <dt>GPU</dt><dd>AMD Radeon RX 6700 XT</dd>
+        <dt>RAM</dt><dd>16 GB DDR4</dd>
+        <dt>Storage</dt><dd>5 TB SSD</dd>
+      </dl></div>
+      <dl>
+        <dt>Mouse</dt><dd>Logitech G PRO X2 SUPERSTRIKE</dd>
+        <dt>Keyboard</dt><dd>Wooting 60HE v2</dd>
+        <dt>Headset</dt><dd>SIMGOT EM6L</dd>
+        <dt>Microphone</dt><dd>Elgato Wave:3</dd>
+        <dt>Resolution</dt><dd>2560 × 1440, 16:9, fullscreen</dd>
+        <dt>Zoom sensitivity</dt><dd>1.0</dd>
+        <dt>Viewmodel</dt><dd>FOV 65, X −0.5, Y 1, Z −2</dd>
+        <dt>Crosshair</dt><dd>Classic static, green, outlined, no dot. Length 2, gap 3, thickness 5</dd>
+      </dl>
+  </div></section>
+</div>
+<div class="screen">
+  <section class="clips" aria-label="Highlights"><div class="wrap">
+    <div class="chead"><h2>Highlights</h2><p id="clipName" role="status"></p></div>
+    <div class="reel" id="reel"><button class="turn prev" aria-label="Previous clip">‹</button><button class="turn next" aria-label="Next clip">›</button></div>
+  </div></section>
+<footer><div class="wrap">Fan page, not affiliated with Valve. 3D viewer by SteamAnalyst.<br><span id="songs">Music: <a data-song="christmas" href="https://opengameart.org/content/deck-the-halls-christmas-song-203">Deck the Halls by Dizzy Crow</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), <a data-song="valentine" href="https://opengameart.org/content/love-theme">Love Theme by Peter Eastman</a> (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), <a data-song="easter" href="https://commons.wikimedia.org/wiki/File:01_-_Vivaldi_Spring_mvt_1_Allegro_-_John_Harrison_violin.ogg">Vivaldi: Spring by John Harrison, Wichita State University Chamber Players</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), <a data-song="halloween" href="https://opengameart.org/content/skeleton-waltz-theme">Skeleton Waltz by Wolfgang_</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), <a data-song="default" href="https://opengameart.org/content/industrial-synthdestroyer">Industrial Synthdestroyer by Bogart VGM</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Converted, with the volume evened out.</span></div></footer>
+</div>
+</main>
+<button id="top" aria-label="Back to top" title="Back to top" hidden>↑</button>
+
+<dialog id="dlg" aria-labelledby="dName">
+  <div class="dhead"><h2 id="dName"></h2><button id="dClose" aria-label="Close">×</button></div>
+  <div class="view"><div id="dView"></div><p id="dLoad" role="status"></p></div>
+  <div class="dbody"><div class="facts" id="dFacts"></div><ul class="exl" id="dEx"></ul>
+    <div class="acts"><a class="main" id="dInspect">Inspect in game</a><button id="dCopy">Copy inspect link</button></div></div>
+</dialog>
+
+<dialog id="sdlg" aria-label="Premier season stats">
+  <div class="dhead"><div class="tabs" id="sTabs"></div><button id="sClose" aria-label="Close">×</button></div>
+  <div class="sg">
+    <div class="sc">
+      <div class="pn" id="sMedal"></div>
+      <div class="pn rate" id="sRate"></div>
+      <div class="pn"><h3>Total map wins</h3><div id="sRadar"></div></div>
+    </div>
+    <div class="sc">
+      <div class="pn"><h3>Season stats</h3><div id="sStats"></div></div>
+      <div class="pn"><span class="read" id="sRead" role="status"></span><h3>Rank history</h3><div id="sRank"></div></div>
+      <div class="pn"><h3>Matches played</h3><div id="sPlayed"></div></div>
+      <div class="pn"><h3 id="sMapT"></h3><div id="sMap"></div></div>
+    </div>
+  </div>
+  <details><summary>Weekly numbers as a table</summary><div id="sTable"></div></details>
+</dialog>
+
+<script src="items.js"></script>
+<script src="seasons.js"></script>
+<script>
+// Free key from steamanalyst.com/developers removes the DEMO mark and raises 100 views a day to 1,000.
+const VIEWER_KEY = '';
+
+const LOADOUT = {
+  ct: { badge: 'EQUIP CT', agent: 'ct', w: 300, h: 650, gear: ['agentCT','nocts','kara','zeus','music','pin','graffiti'],
+    cols: [['Pistols','usp','duelist','p250','five7','deagleCT'], ['Mid-tier','mp9','mag7','mp7','xmCT','p90'], ['Rifles','m4a1','m4a4','famas','aug','awp']] },
+  t: { badge: 'EQUIP T', agent: 't', w: 270, h: 660, gear: ['agentT','sling','bfly','zeus','c4','music','pin','graffiti'],
+    cols: [['Pistols','glock','hemo','p250','tec9','deagleT'], ['Mid-tier','mac10','mp7','mp5','xmT','p90'], ['Rifles','ak','galil','sg','ssg','awp']] },
+};
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const pic = (src, alt = '') => el('img', { src, alt, loading: 'lazy', decoding: 'async' });
+
+// Stickers one under the other on the right edge, the charm to their left.
+function extras(it) {
+  const charm = x => /^(Charm|Sticker Slab):/.test(x.name), pics = keep => it.extras.filter(keep).map(x => pic(x.img));
+  return el('div', { className: 'ex' }, ...pics(charm), el('div', {}, ...pics(x => !charm(x))));
+}
+function card(id) {
+  const it = ITEMS[id];
+  const b = el('button', { className: 'item', title: it.name, onclick: () => show(it), onpointerdown: () => prepare(it) }, pic(it.img), el('span', { textContent: it.name }));
+  b.rest = () => prepare(it);
+  b.setAttribute('aria-label', it.wear ? `${it.name}, ${it.wear}` : it.name);
+  if (it.wear) b.append(el('i', { className: 'wear', textContent: it.wear.replace(/[^A-Z]/g, ''), title: it.wear }));
+  b.style.setProperty('--r', it.color);
+  if (it.view3d && it.extras.length) b.classList.add('has'), b.append(extras(it));
+  return b;
+}
+function agentPic(L) {
+  const img = el('img', { src: `img/${L.agent}.webp`, width: 720, height: 1090, alt: ITEMS[L.gear[0]].name });
+  img.dataset.film = L.agent;
+  const b = el('button', { title: 'Click to inspect the knife' }, img);
+  b.setAttribute('aria-label', ITEMS[L.gear[0]].name + ', play a knife inspect');
+  return b;
+}
+for (const [side, L] of Object.entries(LOADOUT)) {
+  document.querySelector(`[data-side=${side}]`).append(
+    el('div', { className: 'gear' }, ...L.gear.map(card)),
+    el('div', { className: 'agent' }, el('h2', { className: 'badge', textContent: L.badge }), agentPic(L)),
+    el('div', { className: 'cols' }, ...L.cols.map(c => el('div', { className: 'col' }, ...c.map(x => ITEMS[x] ? card(x) : el('h3', { textContent: x }))))));
+}
+
+// shortcut: season 5 peak from the Steam profile. Move it to seasons.js once the season has its medal and screen.
+const PEAK = 22387;
+const fmt = n => n.toLocaleString('en');
+const seasonOf = id => SEASONS.find(s => ITEMS[id].name === `Premier Season ${['One','Two','Three','Four'][s.n - 1]} Medal`);
+
+const MEDALS = {
+  'Premier seasons': ['medal','Premier Season Three Medal','Premier Season Two Medal','Premier Season One Medal'],
+  'Major coins': ['Singapore 2026 Gold Coin','Cologne 2026 Gold Coin','Budapest 2025 Silver Coin','Austin 2025 Gold Coin','Shanghai 2024 Gold Coin','Copenhagen 2024 Silver Coin'],
+  'Service medals': ['2026 Service Medal','2025 Service Medal','2024 Service Medal'],
+};
+for (const [title, ids] of Object.entries(MEDALS)) {
+  const row = el('div', { className: 'mrow' }, ...ids.map(id => {
+    const c = card(id), s = seasonOf(id);
+    if (s) {
+      c.append(el('b', { className: 'peak', textContent: s.peak.toLocaleString('en'), title: 'Highest rating' }));
+      c.onclick = () => { showSeason(s); $('sdlg').showModal(); document.dispatchEvent(new Event('dialogtoggled')); };
+      s.medal = ITEMS[id];
+    }
+    return c;
+  }));
+  row.style.setProperty('--n', ids.length);
+  $('medals').append(el('div', {}, el('h2', { textContent: title }), row));
+}
+
+const svg = (tag, attrs, ...kids) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) n.setAttribute(k, attrs[k]); n.append(...kids); return n; };
+function statRow(r) {
+  const cells = [['Matches', r.matches], ['Win rate', r.winRate], ['Kills', r.kills], ['Deaths', r.deaths], ['Assists', r.assists], ['Rounds', r.rounds], ['K/D', r.kd], ['KPR', r.kpr], ['HS%', r.hs], ['MVP', r.mvp], ['Ace', r.ace], ['4k', r.k4], ['3k', r.k3]];
+  const wtl = [r.wins, r.ties, r.losses];
+  const bar = el('div', { className: 'wtl' }, ...wtl.map(v => { const i = el('i'); i.style.flex = v.replace(',', ''); return i; }));
+  return [el('div', { className: 'st' }, ...cells.map(([k, v]) => el('div', {}, k, el('b', { textContent: v })))), bar,
+    el('div', { className: 'wtlt' }, ...['Wins', 'Ties', 'Losses'].map((k, i) => el('span', { textContent: k + ' ' + wtl[i] })))];
+}
+
+function radar(s) {
+  const maps = Object.entries(s.mapWins), max = Math.max(...maps.map(m => m[1]));
+  const at = (i, r) => { const a = i / maps.length * 2 * Math.PI; return [170 + r * Math.sin(a), 150 - r * Math.cos(a)]; };
+  const ring = f => maps.map((m, i) => at(i, f(m)).map(v => v.toFixed(1)).join()).join(' ');
+  return svg('svg', { viewBox: '0 0 340 300', role: 'img', 'aria-label': 'Map wins: ' + maps.map(m => m.join(' about ')).join(', ') },
+    ...[.25, .5, .75, 1].map(k => svg('polygon', { class: 'web', points: ring(() => 100 * k) })),
+    ...maps.map((_, i) => { const [x, y] = at(i, 100); return svg('line', { class: 'web', x1: 170, y1: 150, x2: x, y2: y }); }),
+    svg('polygon', { class: 'area', points: ring(m => 100 * m[1] / max) }),
+    ...maps.map(([name, wins], i) => { const [x, y] = at(i, 118); return svg('text', { x, y: y + 4, 'text-anchor': Math.abs(x - 170) < 12 ? 'middle' : x > 170 ? 'start' : 'end' }, `${name} ${name === s.map ? '' : '~'}${wins}`); }));
+}
+
+let shown;
+function showSeason(s) {
+  shown = s;
+  $('sTabs').replaceChildren(...SEASONS.map(x => { const b = el('button', { textContent: 'Season ' + x.n, onclick: () => showSeason(x) }); b.setAttribute('aria-pressed', x === s); return b; }));
+  $('sMedal').replaceChildren(el('img', { className: 'smedal', src: s.medal.img, alt: s.medal.name }));
+  $('sRate').replaceChildren(el('b', { textContent: fmt(s.peak) }), el('span', {}, 'Highest rank, week of', el('strong', { textContent: s.week })));
+  $('sStats').replaceChildren(...statRow(s.stats));
+  $('sMapT').textContent = 'Map stats: ' + s.map;
+  $('sMap').replaceChildren(...statRow(s.mapStats));
+  $('sRadar').replaceChildren(radar(s));
+  const tr = (tag, ...c) => el('tr', {}, ...c.map(t => el(tag, { textContent: t })));
+  $('sTable').replaceChildren(el('table', {}, tr('th', 'Week', 'Matches', 'Rating'), ...s.played.map((m, i) => m ? tr('td', i + 1, m, s.rating[i] ? rate(s, i) : 'none') : '')));
+  drawWeeks(s);
+}
+const rate = (s, i) => (s.rating[i] === s.peak ? '' : '~') + fmt(s.rating[i]);
+
+// Both weekly charts share one x scale and one cursor.
+function drawWeeks(s) {
+  const W = $('sRank').clientWidth || 700, L = 52, n = s.played.length, step = (W - L - 8) / n;
+  const x = i => L + step * (i + .5), y = r => 10 + (20000 - r) / (20000 - s.lo) * 120;
+  const ticks = [0, 1, 2, 3, 4].map(k => 20000 - k * (20000 - s.lo) / 4);
+  const pts = s.rating.map((r, i) => r && [x(i), y(r), i, r]).filter(Boolean);
+  const dots = pts.map(p => svg('circle', { class: 'dot' + (p[3] === s.peak ? ' top' : ''), cx: p[0], cy: p[1], r: n > 40 ? 3 : 4 }));
+  const ends = Y => [svg('text', { x: L, y: Y }, 'Week 1'), svg('text', { x: W - 8, y: Y, 'text-anchor': 'end' }, 'Week ' + n)];
+  const curA = svg('line', { class: 'cur', y1: 10, y2: 130 }), curB = svg('line', { class: 'cur', y1: 0, y2: 100 });
+  const rank = svg('svg', { viewBox: `0 0 ${W} 150`, tabindex: 0, role: 'img', 'aria-label': `Rating by week, highest ${fmt(s.peak)}. Use left and right arrow keys to read each week.` },
+    ...ticks.flatMap(t => [svg('line', { class: 'grid', x1: L, x2: W - 8, y1: y(t), y2: y(t) }), svg('text', { x: L - 8, y: y(t) + 4, 'text-anchor': 'end' }, fmt(t))]),
+    curA, svg('polyline', { class: 'line', pathLength: 1, points: pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') }), ...dots, ...ends(148));
+  const max = Math.max(...s.played), bw = Math.min(step - 2, 18);
+  const bars = s.played.map((m, i) => { const b = svg('rect', { class: 'bar', x: x(i) - bw / 2, y: 100 - 92 * m / max, width: bw, height: 92 * m / max, rx: Math.min(2, bw / 3) }); b.style.animationDelay = i * 500 / n + 'ms'; return b; });
+  const played = svg('svg', { viewBox: `0 0 ${W} 120`, role: 'img', 'aria-label': 'Matches played each week, most ' + max }, svg('text', { x: L - 8, y: 14, 'text-anchor': 'end' }, max), curB, ...bars, svg('line', { class: 'grid', x1: L, x2: W - 8, y1: 100, y2: 100 }), ...ends(117));
+
+  let at = s.rating.indexOf(s.peak);
+  const read = i => {
+    at = Math.max(0, Math.min(n - 1, i));
+    for (const c of [curA, curB]) { c.setAttribute('x1', x(at)); c.setAttribute('x2', x(at)); c.style.visibility = 'visible'; }
+    bars.forEach((b, k) => b.classList.toggle('on', k === at));
+    dots.forEach((d, k) => d.classList.toggle('on', pts[k][2] === at));
+    $('sRead').textContent = `Week ${at + 1}: ${s.played[at] || 'no'} match${s.played[at] === 1 ? '' : 'es'}${s.rating[at] ? ', rating ' + rate(s, at) : ''}`;
+  };
+  for (const g of [rank, played]) g.onpointermove = g.onpointerdown = e => { const b = g.getBoundingClientRect(); read(Math.floor(((e.clientX - b.left) * W / b.width - L) / step)); };
+  rank.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); read(at + d); } };
+  $('sRank').replaceChildren(rank);
+  $('sPlayed').replaceChildren(played);
+  $('sRead').textContent = 'Point at a week';
+}
+new ResizeObserver(() => { if (shown && $('sdlg').open) drawWeeks(shown); }).observe($('sdlg'));
+$('sClose').onclick = () => $('sdlg').close();
+$('sdlg').onclick = e => { if (e.target === $('sdlg')) $('sdlg').close(); };
+
+const calmNow = 'calm' in document.documentElement.dataset;
+$('motion').setAttribute('aria-pressed', !calmNow);
+$('motion').querySelector('b').textContent = calmNow ? 'off' : 'on';
+$('motion').onclick = () => { store.motion = calmNow ? 'on' : 'off'; location.reload(); };
+
+$('topRank').textContent = fmt(PEAK);
+
+const inspectLink = it => 'steam://run/730//+csgo_econ_action_preview%20' + it.cert;
+let current;
+
+// Agents show their own film: it opens at once and wears the real gloves. The 3D viewer has no C4, so that one gets a film too.
+ITEMS.agentCT.film = 'ct'; ITEMS.agentT.film = 't'; ITEMS.c4.film = 'c4';
+const figures = {};
+function showFigure(kind, name) {
+  if (kind && !figures[kind]) {
+    const img = el('img', { src: `img/${kind}.webp`, alt: name, width: kind === 'c4' ? 1400 : 720, height: kind === 'c4' ? 1176 : 1090 });
+    $('dView').append(figures[kind] = el('div', { className: 'fig' }, img));
+    if (!calmNow || kind === 'c4') play(img, kind); // the C4 stands still without animations, but still turns by hand
+  }
+  for (const k in figures) figures[k].hidden = k !== kind;
+  poster.hidden = !!kind;
+}
+// One scroll of the wheel or one key goes to the next full screen. Touch and the scrollbar are left to scroll-snap in the styles.
+// The slide is our own: browsers skip theirs when Windows has animations off, and here the visitor decides with the Animations button.
+const FULL = matchMedia('(min-width:1081px) and (min-height:620px) and (min-aspect-ratio:4/3)');
+const screens = [...document.querySelectorAll('.screen')], root = document.documentElement;
+let sliding = false, lastWheel = 0;
+function go(i) {
+  const from = scrollY, to = screens[i]?.offsetTop;
+  if (sliding || to === undefined || to === from) return;
+  if ('calm' in root.dataset) return scrollTo(0, to);
+  sliding = true;
+  root.style.scrollSnapType = 'none';
+  const start = performance.now();
+  requestAnimationFrame(function step(now) {
+    const t = Math.min(1, Math.max(0, now - start) / 650);
+    scrollTo(0, from + (to - from) * (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2));
+    if (t < 1) return requestAnimationFrame(step);
+    root.style.scrollSnapType = '';
+    sliding = false;
+  });
+}
+const paging = () => FULL.matches && !document.fullscreenElement && !document.querySelector('dialog[open]');
+const here = () => Math.round(scrollY / innerHeight);
+addEventListener('wheel', e => {
+  if (!paging() || e.ctrlKey || !e.deltaY) return;
+  e.preventDefault();
+  const now = performance.now(), fresh = now - lastWheel > 150 || Math.abs(e.deltaY) >= 100; // small steady steps are a touchpad gliding on
+  lastWheel = now;
+  if (fresh) go(here() + Math.sign(e.deltaY));
+}, { passive: false });
+addEventListener('keydown', e => {
+  if (!paging() || e.ctrlKey || e.altKey || e.metaKey || (e.key === ' ' && e.target.closest('button, a')) || e.target.closest('video')) return;
+  const i = { ArrowDown: here() + 1, PageDown: here() + 1, ' ': here() + (e.shiftKey ? -1 : 1), ArrowUp: here() - 1, PageUp: here() - 1, Home: 0, End: screens.length - 1 }[e.key];
+  if (i === undefined) return;
+  e.preventDefault();
+  go(i);
+});
+$('top').onclick = () => go(0);
+new IntersectionObserver(es => $('top').hidden = es.at(-1).isIntersecting, { threshold: .5 }).observe(screens[0]);
+
+// Highlights. A clip is only fetched when it is played, and turning to a clip plays it.
+const CLIPS = ['Dust II, AK-47', 'Mirage, Galil AR', 'Dust II, AK-47', 'Mirage, M4A1-S', 'Dust II, Five-SeveN', 'Nuke, Desert Eagle'];
+const reel = $('reel');
+let clipAt = 0, volume = .2;
+const slides = CLIPS.map((name, i) => {
+  const s = el('div', { className: 'clip', onclick: () => { if (i !== clipAt) turnTo(i); } });
+  s.append(el('img', { alt: '', draggable: false, decoding: 'sync', fetchPriority: 'low', src: `clips/${i + 1}.webp` })); // all covers load with the page, so the neighbours are never blank
+  return s;
+});
+reel.append(...slides);
+function turnTo(i, start = true) {
+  const n = slides.length;
+  slides[clipAt].querySelectorAll('video, .go').forEach(x => x.remove()); // the clip that was open stops and gives its memory back
+  clipAt = (i + n) % n;
+  slides.forEach((s, k) => { const d = (k - clipAt + n + n / 2) % n - n / 2; s.dataset.at = Math.max(-2, Math.min(2, d)); });
+  const v = el('video', { src: `clips/${clipAt + 1}.mp4`, poster: `clips/${clipAt + 1}.webp`, controls: true, loop: true, playsInline: true, preload: 'none', volume });
+  v.setAttribute('aria-label', 'Highlight: ' + CLIPS[clipAt]);
+  v.onvolumechange = () => volume = v.volume;
+  const go = v.go = el('button', { className: 'go', ariaLabel: 'Play clip', onclick: () => v.play() });
+  v.onplay = () => { go.remove(); document.dispatchEvent(new Event('clipplays')); };
+  slides[clipAt].append(v);
+  $('clipName').textContent = `${clipAt + 1} / ${n}  ${CLIPS[clipAt]}`;
+  if (start) v.play().catch(() => { if (v.isConnected) v.after(go); }); // some browsers refuse to start sound on their own
+  else v.after(go);
+}
+turnTo(0, false);
+reel.querySelector('.prev').onclick = () => turnTo(clipAt - 1);
+reel.querySelector('.next').onclick = () => turnTo(clipAt + 1);
+let reelSeen = false;
+new IntersectionObserver(es => {
+  reelSeen = es.at(-1).isIntersecting;
+  if (reelSeen || document.fullscreenElement) return;
+  const v = reel.querySelector('video');
+  v.pause(); v.after(v.go); // whoever comes back finds the play button again
+  document.dispatchEvent(new Event('clipsleft'));
+}, { threshold: .3 }).observe(reel);
+addEventListener('keydown', e => {
+  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (d && reelSeen && !e.ctrlKey && !e.altKey && !e.metaKey && !document.querySelector('dialog[open]') && !e.target.closest('video')) turnTo(clipAt + d);
+});
+document.addEventListener('fullscreenchange', () => document.dispatchEvent(new Event('dialogtoggled'))); // the rest of the page rests meanwhile
+
+const VIEWER = 'https://www.steamanalyst.com';
+const poster = pic('');
+$('dView').append(poster);
+let frame, ready = false, want, sent, onStage;
+const tell = msg => frame.contentWindow.postMessage(msg, VIEWER);
+function startViewer(cert) {
+  if (frame) return;
+  sent = cert;
+  frame = el('iframe', { title: '3D view, drag to turn, scroll to zoom', sandbox: 'allow-scripts allow-same-origin allow-popups', src: `${VIEWER}/embed/3d?${VIEWER_KEY && `key=${VIEWER_KEY}&`}c=${cert}&scene=none&bg=transparent&ui=min&quality=medium` });
+  $('dView').append(frame);
+}
+const targetOf = it => it.view3d ? { cert: it.cert3d || it.cert, float: it.float } : null;
+function stage(it) {
+  frame?.classList.remove('on');
+  want = targetOf(it);
+  loading(want ? 'Loading 3D…' : it.film === 'c4' ? 'Drag to turn, scroll to zoom' : '', !!want);
+  if (!want) return;
+  startViewer(want.cert);
+  if (ready) send();
+}
+const loading = (text, busy) => { $('dLoad').textContent = text; $('dLoad').classList.toggle('busy', busy); };
+function send() {
+  if (want.cert !== sent) { tell({ type: 'sa3d:setItem', inspect: want.cert }); sent = want.cert; }
+  reveal();
+}
+// Only show the viewer when it holds what was asked for, not the item before it.
+function reveal() {
+  if (!$('dlg').open || !want || onStage === undefined || Math.abs(onStage - want.float) > 1e-4) return;
+  frame.classList.add('on');
+  loading('', false);
+}
+// A skin starts loading when the mouse rests on it, or on the press, so it is ready by the time the window opens.
+// The viewer itself starts with the first of them, and not with the page: every start counts against the 100 free views a day, changing the skin does not.
+function prepare(it) {
+  const t = targetOf(it);
+  if (!t || $('dlg').open) return;
+  want = t;
+  if (!frame) startViewer(t.cert); else if (ready) send();
+}
+// Loading a skin can hold the page up, so never while it scrolls: cards that slide under a still mouse do not count.
+let resting, spot;
+addEventListener('pointermove', e => {
+  const at = e.screenX + ' ' + e.screenY;
+  if (at === spot) return;
+  spot = at;
+  clearTimeout(resting);
+  const card = e.target.closest('.item');
+  if (card) resting = setTimeout(card.rest, 200);
+});
+addEventListener('scroll', () => clearTimeout(resting), { passive: true });
+addEventListener('message', e => {
+  if (!frame || e.source !== frame.contentWindow || e.origin !== VIEWER) return;
+  const { type, item, code } = e.data;
+  if (type === 'sa3d:ready') { ready = true; if (want) send(); }
+  if (type === 'sa3d:shown' || type === 'sa3d:loaded') { onStage = item.float; reveal(); }
+  if (type === 'sa3d:error' && want) loading(code === 'view-cap' ? '3D views are used up for today.' : '3D is not available right now.', false);
+});
+function show(it) {
+  current = it;
+  $('dlg').style.setProperty('--r', it.color);
+  $('dName').textContent = it.name;
+  poster.style.backgroundImage = `url(${it.img})`; // already here, so there is something to see at once
+  poster.src = it.img; poster.alt = it.name;
+  showFigure(it.film, it.name);
+  stage(it);
+  const facts = [['Name tag', it.tag], ['Wear', it.wear], ['Float', it.float && (+it.float).toFixed(6)], ['Pattern', it.seed], ['Type', it.type]].filter(f => f[1]);
+  $('dFacts').replaceChildren(...facts.map(([k, v]) => el('div', {}, el('span', { textContent: k + ' ' }), v)));
+  $('dEx').replaceChildren(...it.extras.map(x => el('li', {}, pic(x.img), x.name)));
+  $('dInspect').hidden = $('dCopy').hidden = !it.cert;
+  if (it.cert) $('dInspect').href = inspectLink(it);
+  $('dCopy').textContent = 'Copy inspect link';
+  $('dlg').showModal();
+  if (ready && want) reveal();
+  document.dispatchEvent(new Event('dialogtoggled'));
+}
+$('dClose').onclick = () => $('dlg').close();
+$('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close(); };
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => document.dispatchEvent(new Event('dialogtoggled')));
+$('dCopy').onclick = () => navigator.clipboard.writeText(inspectLink(current))
+  .then(() => $('dCopy').textContent = 'Copied', () => $('dCopy').textContent = 'Could not copy');
+
+// shortcut: public counter, one vote per browser, so a determined visitor can inflate it. Move to a backend with sign-in if that matters.
+const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+const COUNTER = 'https://abacus.jasoncameron.dev', NS = 'cs2-loadout-7f3k9q' + (local ? '-dev' : '');
+const buttons = [...document.querySelectorAll('[data-vote]')];
+const count = async (op, key) => {
+  const r = await fetch(`${COUNTER}/${op}/${NS}/${key}`);
+  if (r.status === 404) return 0; // nobody has voted yet
+  if (!r.ok) throw Error(r.status);
+  return (await r.json()).value;
+};
+const markVoted = key => buttons.forEach(b => { b.disabled = true; b.setAttribute('aria-pressed', b.dataset.vote === key); });
+if (store.vote) markVoted(store.vote);
+for (const b of buttons) {
+  const key = b.dataset.vote, out = b.querySelector('b');
+  count('get', key).then(v => out.textContent = v, () => {});
+  b.onclick = async () => {
+    buttons.forEach(x => x.disabled = true);
+    try {
+      out.textContent = await count('hit', key);
+      store.vote = key;
+      markVoted(key);
+      $('voteMsg').textContent = key === 'commend' ? 'Thanks for the like!' : 'Disliked. Rude.';
+    } catch {
+      buttons.forEach(x => x.disabled = false);
+      $('voteMsg').textContent = 'Vote did not go through. Try again.';
+    }
+  };
+}
+</script>
+<script src="fx.js"></script>
+</body>
+</html>
