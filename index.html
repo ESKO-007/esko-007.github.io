@@ -14,9 +14,9 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/saira-stencil-title.woff2" crossorigin>
 <link rel="preload" as="image" href="img/ct.webp" fetchpriority="high">
 <script>
-// Animations follow the system setting until the visitor picks for themselves.
+// Animations are on for everyone, whatever the system setting says, until the visitor turns them off.
 const store = (() => { try { return localStorage; } catch { return {}; } })(); // reading it throws when the visitor blocks site data
-if (store.motion ? store.motion === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.dataset.calm = '';
+if (store.motion === 'off') document.documentElement.dataset.calm = '';
 </script>
 <style>
 /* Saira Condensed and Saira Stencil One, SIL Open Font License 1.1. The stencil file only holds the letters of the title. */
