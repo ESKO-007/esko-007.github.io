@@ -127,7 +127,7 @@ function play(img, kind) {
 }
 if (!calm) for (const img of document.querySelectorAll('[data-film]')) play(img, img.dataset.film);
 
-// Every visit starts silent and only this button plays music. It always says what the song is really doing.
+// Music starts by itself unless the visitor turned it off before. The button always says what the song is really doing.
 const song = new Audio(), musicButton = document.querySelector('#music');
 const LOUD = .17;
 Object.assign(song, { loop: true, volume: LOUD, preload: 'none' });
@@ -143,7 +143,7 @@ function fade(to, ms) {
     if (p === 1) { clearInterval(fading); if (!to) song.pause(); }
   }, 30);
 }
-musicButton.onclick = () => { hushed = false; clearInterval(fading); song.volume = LOUD; if (song.paused) song.play().catch(showMusic); else song.pause(); };
+musicButton.onclick = () => { hushed = false; clearInterval(fading); song.volume = LOUD; store.music = song.paused ? 'on' : 'off'; if (song.paused) song.play().catch(showMusic); else song.pause(); };
 showMusic();
 document.addEventListener('clipplays', () => { if (!song.paused) { hushed = true; fade(0, 700); } });
 document.addEventListener('clipsleft', () => { if (hushed) { hushed = false; song.play().catch(showMusic); fade(LOUD, 1500); } });
@@ -202,6 +202,16 @@ const T = Object.hasOwn(THEMES, theme) && THEMES[theme];
 const credit = T && document.querySelector(`#songs [data-song=${T.song || theme}]`) || document.querySelector('#songs [data-song=default]');
 song.src = `audio/${credit.dataset.song}.m4a`;
 musicButton.title = credit.textContent;
+// Browsers keep a page silent until its first click or key, so when they refuse, the song starts with that one.
+const starters = new AbortController();
+const startMusic = e => {
+  if (e?.target.closest?.('#music')) return starters.abort(); // the button has already done what was asked
+  song.play().then(() => starters.abort(), showMusic);
+};
+if (store.music !== 'off') {
+  for (const type of ['click', 'keydown']) document.addEventListener(type, startMusic, { signal: starters.signal });
+  startMusic();
+}
 if (T) {
   document.documentElement.dataset.theme = theme;
   document.querySelector('#badge').textContent = T.badge;
